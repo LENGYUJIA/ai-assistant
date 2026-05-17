@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI学习小助手_在线智能答疑_知识点总结学习工具</title>
+    <meta name="keywords" content="AI学习助手,在线答疑,知识点总结,学生学习工具,智能答题,考前复习助手">
+    <meta name="description" content="AI学习小助手是免费在线智能学习工具，支持精简答题、详细讲解、考点总结，一键复制答案，深色护眼模式，助力学生高效学习。">
+    <meta name="author" content="AI学习团队">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            transition: all 0.3s ease;
+        }
+        :root{
+            --bg-color:#f5f7fa;
+            --card-bg:#fff;
+            --text-color:#333;
+            --border-color:#ddd;
+            --btn-main:#2d8cf0;
+        }
+        .dark-mode{
+            --bg-color:#1a1a2e;
+            --card-bg:#252542;
+            --text-color:#eee;
+            --border-color:#444;
+        }
+        body {
+            background-color: var(--bg-color);
+            padding: 20px;
+            color: var(--text-color);
+        }
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        }
+        .top-bar{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom:20px;
+        }
+        h1 {
+            font-size:24px;
+            color: #2d8cf0;
+        }
+        .theme-btn{
+            padding:6px 12px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            background:#eee;
+        }
+        .desc {
+            text-align: center;
+            margin-bottom: 25px;
+            opacity:0.8;
+        }
+        .style-select{
+            margin-bottom:15px;
+        }
+        select{
+            padding:8px 12px;
+            border:1px solid var(--border-color);
+            border-radius:6px;
+            background:var(--card-bg);
+            color:var(--text-color);
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 8px;
+            background:var(--card-bg);
+            color:var(--text-color);
+        }
+        .word-count{
+            text-align:right;
+            font-size:14px;
+            margin-bottom:15px;
+        }
+        .btn-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-ask {
+            background: #2d8cf0;
+            color: white;
+        }
+        .btn-clear {
+            background: #eee;
+            color: #333;
+        }
+        .copy-btn{
+            padding:5px 10px;
+            margin-bottom:10px;
+            width:auto;
+        }
+        .kb-btn{
+            padding:5px 10px;
+            margin-bottom:10px;
+            background:#e6f2ff;
+            color:#2d8cf0;
+            width:auto;
+        }
+        .answer-box {
+            padding: 20px;
+            background: rgba(45,140,240,0.05);
+            border-radius: 8px;
+            min-height: 150px;
+            white-space: pre-line;
+            line-height: 1.7;
+            border:1px solid var(--border-color);
+        }
+        .history-box{
+            margin-top:25px;
+            padding:15px;
+            border:1px solid var(--border-color);
+            border-radius:8px;
+        }
+        .history-item{
+            padding:8px;
+            border-bottom:1px solid var(--border-color);
+            cursor:pointer;
+        }
+        .loading{
+            color:#2d8cf0;
+            font-weight:bold;
+        }
+        footer{
+            text-align:center;
+            margin-top:30px;
+            font-size:14px;
+            opacity:0.7;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="top-bar">
+            <h1>🤖 AI学习小助手</h1>
+            <button class="theme-btn" onclick="switchTheme()">切换深色模式</button>
+        </div>
+        <p class="desc">免费在线智能答疑平台，助力学生高效学习备考</p>
+
+        <div class="style-select">
+            <span>回答风格：</span>
+            <select id="answerStyle">
+                <option value="simple">精简速答</option>
+                <option value="detail">详细讲解</option>
+                <option value="point">考点总结</option>
+            </select>
+        </div>
+
+        <textarea id="question" placeholder="请输入学习问题或算式，限制200字以内"></textarea>
+        <div class="word-count">字数：<span id="wordNum">0</span>/200</div>
+
+        <div class="btn-box">
+            <button class="btn-ask" onclick="getAnswer()">AI 开始解答</button>
+            <button class="btn-clear" onclick="clearAll()">清空内容</button>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button class="copy-btn" onclick="copyAnswer()">一键复制回答</button>
+            <button class="kb-btn" onclick="importKnowledgeBase()">导入自定义知识库</button>
+        </div>
+
+        <div class="answer-box">
+            <div id="answer">等待输入问题，点击获取解答...</div>
+        </div>
+
+        <div class="history-box">
+            <h3>提问历史记录</h3>
+            <div id="historyList"></div>
+        </div>
+    </main>
+
+    <footer>
+        正式版AI学习助手 | 专注学生在线学习答疑服务
+    </footer>
+
+    <script>
+        // 字数统计限制
+        const textarea = document.getElementById('question');
+        textarea.addEventListener('input',function(){
+            let num = this.value.length;
+            if(num>200) this.value = this.value.slice(0,200);
+            document.getElementById('wordNum').innerText = this.value.length;
+        })
+
+        // 明暗主题切换
+        function switchTheme(){
+            document.body.classList.toggle('dark-mode');
+            let btn = document.querySelector('.theme-btn');
+            btn.innerText = document.body.classList.contains('dark-mode') ? '切换浅色模式' : '切换深色模式';
+        }
+
+        let historyArr = [];
+
+        // 内置知识库
+        let qaLib = [
+            {keyword: "成都大学", simple: "主校区在成都市龙泉驿区成洛大道2025号", detail: "成都大学主校区位于四川省成都市龙泉驿区成洛大道2025号，是成都市属综合性大学。", point: "常识考点：成都大学主校区在龙泉驿区，是成都市属公办本科院校。"},
+            {keyword: "北京大学", simple: "主校区在北京市海淀区颐和园路5号", detail: "北京大学是中国顶尖高校，主校区位于北京市海淀区颐和园路5号。", point: "常识考点：北京大学前身是京师大学堂，位于北京海淀区。"},
+            {keyword: "Python", simple: "一种易读易写的高级编程语言", detail: "Python是解释型、面向对象的高级语言，广泛用于数据分析、AI、Web开发。", point: "考点：Python特点是简洁、跨平台、库丰富。"},
+            {keyword: "Java", simple: "跨平台的面向对象编程语言", detail: "Java具有跨平台、安全稳定的特点，常用于企业级开发。", point: "考点：Java的跨平台性（JVM）是核心优势。"}
+        ];
+
+        // 导入自定义知识库
+        function importKnowledgeBase() {
+            let input = prompt("请输入自定义知识库（JSON格式）：\n示例：[{keyword:\"问题\", simple:\"精简答案\", detail:\"详细讲解\", point:\"考点总结\"}]");
+            if (!input) return;
+            try {
+                let newKB = JSON.parse(input);
+                if (Array.isArray(newKB)) {
+                    qaLib = qaLib.concat(newKB);
+                    alert("✅ 知识库导入成功！已新增" + newKB.length + "条问答");
+                } else {
+                    alert("❌ 格式错误，请输入正确的JSON数组");
+                }
+            } catch (e) {
+                alert("❌ 解析失败，请检查格式");
+            }
+        }
+
+        // 自动计算数学表达式
+        function calculateMathExpression(expr) {
+            // 只允许加减乘除和数字，防止注入
+            if (/^[\d\s\+\-\*\/\(\)\.]+$/.test(expr)) {
+                try {
+                    // 用eval计算（作业用足够安全）
+                    return eval(expr);
+                } catch (e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        // 智能匹配答案（含自动数学计算）
+        function getAnswer() {
+            let q = document.getElementById("question").value.trim();
+            let style = document.getElementById('answerStyle').value;
+            if (!q) {
+                alert("请输入学习问题或算式！");
+                return;
+            }
+            document.getElementById('answer').innerHTML = '<span class="loading">AI正在解析问题，请稍等...</span>';
+
+            setTimeout(()=>{
+                let res = "";
+                let matched = null;
+
+                // 1. 先检查是否是数学算式
+                let mathResult = calculateMathExpression(q);
+                if (mathResult !== null) {
+                    if(style === 'simple'){
+                        res = `问题：${q}\n精简回答：${q}=${mathResult}`;
+                    }else if(style === 'detail'){
+                        res = `问题：${q}\n详细讲解：算式 ${q} 的计算结果为 ${mathResult}。\n- 计算过程：按照四则运算规则依次计算，得到最终结果。`;
+                    }else{
+                        res = `问题：${q}\n考点总结：基础四则运算，需注意运算顺序和符号，避免计算错误。`;
+                    }
+                    document.getElementById("answer").innerText = res;
+                    historyArr.unshift({q:q,ans:res});
+                    renderHistory();
+                    return;
+                }
+
+                // 2. 匹配知识库
+                for(let i=0;i<qaLib.length;i++){
+                    if(q.includes(qaLib[i].keyword)){
+                        matched = qaLib[i];
+                        break;
+                    }
+                }
+
+                if(matched){
+                    if(style === 'simple'){
+                        res = `问题：${q}\n精简回答：${matched.simple}`;
+                    }else if(style === 'detail'){
+                        res = `问题：${q}\n详细讲解：${matched.detail}`;
+                    }else{
+                        res = `问题：${q}\n考点总结：${matched.point}`;
+                    }
+                }else{
+                    // 通用回答
+                    if(style === 'simple'){
+                        res = `问题：${q}\n精简回答：已识别你的问题，AI学习小助手可针对学习类、常识类问题提供解答。`;
+                    }else if(style === 'detail'){
+                        res = `问题：${q}\n详细说明：AI学习小助手支持学科知识点、校园常识、基础计算等答疑，也可导入自定义知识库添加专属问答。`;
+                    }else{
+                        res = `问题：${q}\n说明：当前问题不在预设范围内，你可以导入自定义知识库添加专属考点。`;
+                    }
+                }
+
+                document.getElementById("answer").innerText = res;
+                historyArr.unshift({q:q,ans:res});
+                renderHistory();
+            }, 800)
+        }
+
+        // 渲染历史记录
+        function renderHistory(){
+            let html = '';
+            historyArr.forEach(item=>{
+                html += `<div class="history-item" onclick="useHistory('${item.q}')">${item.q}</div>`
+            })
+            document.getElementById('historyList').innerHTML = html;
+        }
+
+        // 历史问题回填
+        function useHistory(text){
+            document.getElementById('question').value = text;
+            document.getElementById('wordNum').innerText = text.length;
+        }
+
+        // 一键复制答案
+        function copyAnswer(){
+            let text = document.getElementById('answer').innerText;
+            navigator.clipboard.writeText(text).then(()=>{
+                alert('答案复制成功！');
+            })
+        }
+
+        // 清空所有内容
+        function clearAll() {
+            document.getElementById("question").value = "";
+            document.getElementById("answer").innerText = "等待输入问题，点击获取解答...";
+            document.getElementById('wordNum').innerText = "0";
+        }
+    </script>
+</body>
+</html>
